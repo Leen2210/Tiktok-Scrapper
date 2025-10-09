@@ -13,13 +13,14 @@ class SearchController extends Controller
     {
         $keyword = $request->input('message');
 
-        $n8nWebhookUrl = "https://n8n-1.saturn.petra.ac.id/webhook-test/search";
+        $n8nWebhookUrl = "https://n8n-1.saturn.petra.ac.id/webhook/search";
 
         \Log::info('Mengirim ke n8n', ['keyword' => $keyword]);
 
         // Kirim data ke n8n webhook
         $response = Http::post($n8nWebhookUrl, [
-            'keyword' => $keyword
+            'keyword' => $keyword,
+            'sessionId' => session()->getId()
         ]);
         \Log::info('Respons dari n8n', ['body' => $response->body()]);
 
@@ -33,6 +34,13 @@ class SearchController extends Controller
             if (isset($item['response'])) {
                 return $item['response'];
             }
+
+            if (isset($item['hashtag'])) {
+                $hashtag = ltrim($item['hashtag'], '#');
+                $url = "https://www.tiktok.com/tag/{$hashtag}";
+                return ($index + 1) . ". #" . $hashtag . " - <a class=\"text-blue-500 hover:underline\" href=\"{$url}\" target=\"_blank\">{$url}</a>";
+            }
+            
             $desc = $item['description'] ?? 'Tanpa Judul';
             $username = $item['username'] ?? '#';
             $video_id = $item['video_id'] ?? '#';
